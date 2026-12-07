@@ -499,11 +499,31 @@ namespace BankBrowser
             return r;
         }
 
-        public static bool AnyBankBrowserRunning(AppState st)
+        /// <summary>은행 전용 브라우저 창(별도 프로필)이 열려 있는지</summary>
+        public static bool AnyBankProfileRunning(AppState st)
         {
             foreach (var b in Browsers.Detect(st))
                 if (ProfileProcesses(Path.GetFileName(b.Path), Browsers.ProfileDir(b.Key)).Count > 0) return true;
             return false;
+        }
+
+        /// <summary>활성화 창이 열려 있는지</summary>
+        public static bool ActivateRunning()
+        {
+            try
+            {
+                System.Threading.Mutex m;
+                if (System.Threading.Mutex.TryOpenExisting(ActivateForm.MutexName, out m)) { m.Dispose(); return true; }
+            }
+            catch (UnauthorizedAccessException) { return true; }
+            catch { }
+            return false;
+        }
+
+        /// <summary>은행 브라우저 창이나 활성화 창 중 하나라도 열려 있으면 보안 프로그램을 끄지 않는다</summary>
+        public static bool AnyBankBrowserRunning(AppState st)
+        {
+            return ActivateRunning() || AnyBankProfileRunning(st);
         }
 
         // ------------------------------------------------------------ 자동 학습

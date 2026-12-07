@@ -33,6 +33,17 @@ namespace BankBrowser
             try { AppIcon = Icon.ExtractAssociatedIcon(ExePath); } catch { }
             if (AppIcon == null) AppIcon = SystemIcons.Shield;
 
+            if (mode == "--activate")
+            {
+                if (!AppState.Load().Installed)
+                {
+                    MessageBox.Show("아직 설치가 완료되지 않았습니다. 설정 화면을 엽니다.", Paths.AppName);
+                    RunElevated("--settings", false);
+                    return 0;
+                }
+                return RunActivate();
+            }
+
             if (mode == "--launch")
             {
                 string browser = args.Length > 1 ? args[1].ToLowerInvariant() : "chrome";
@@ -56,6 +67,24 @@ namespace BankBrowser
             var form = new SettingsForm();
             if (mode == "--uninstall") form.StartUninstall = true;
             Application.Run(form);
+            return 0;
+        }
+
+        static int RunActivate()
+        {
+            bool createdNew;
+            using (var mutex = new System.Threading.Mutex(true, ActivateForm.MutexName, out createdNew))
+            using (var showEvent = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, ActivateForm.ShowEventName))
+            {
+                if (!createdNew)
+                {
+                    // 이미 켜져 있으면 그 창만 앞으로 가져온다
+                    showEvent.Set();
+                    return 0;
+                }
+                Application.Run(new ActivateForm(showEvent));
+                GC.KeepAlive(mutex);
+            }
             return 0;
         }
 

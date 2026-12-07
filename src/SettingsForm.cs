@@ -43,11 +43,11 @@ namespace BankBrowser
             var title = new Label { Text = Paths.AppName, AutoSize = true, Font = new Font("Malgun Gothic", 15F, FontStyle.Bold), Margin = new Padding(0, 0, 0, S(2)) };
             var sub = new Label
             {
-                Text = "은행·관공서 보안 프로그램을 평소에는 꺼 두고, 은행 브라우저를 켤 때만 실행합니다. 브라우저를 닫으면 다시 꺼집니다.",
+                Text = "은행·관공서 보안 프로그램을 평소에는 꺼 두고, 바탕화면의 [은행 보안 켜기]를 누를 때만 실행합니다. 은행 업무는 평소 쓰던 브라우저에서 하고, 다 쓰면 작은 창을 닫으면 다시 꺼집니다.",
                 AutoSize = true, ForeColor = Color.DimGray, MaximumSize = new Size(S(720), 0), Margin = new Padding(0, 0, 0, S(10))
             };
 
-            var grpBrowser = new GroupBox { Text = "사용할 브라우저 (바탕화면에 아이콘이 생깁니다)", Dock = DockStyle.Fill, AutoSize = true, Padding = new Padding(S(8)) };
+            var grpBrowser = new GroupBox { Text = "(선택) 은행 전용 브라우저 창도 만들기 — 은행을 평소 브라우저와 분리된 창에서 쓰고 싶을 때만", Dock = DockStyle.Fill, AutoSize = true, Padding = new Padding(S(8)) };
             flowB = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
             btnAddBrowser = new Button { Text = "다른 브라우저 추가...", AutoSize = true, Margin = new Padding(S(4), S(1), S(4), S(1)) };
             btnAddBrowser.Click += delegate { AddBrowser(); };
@@ -198,7 +198,7 @@ namespace BankBrowser
                 bool on;
                 if (!first) on = checkedKeys.Contains(b.Key);
                 else if (st.Installed) on = st.Browsers.Contains(b.Key);
-                else on = i == 0; // 처음 설치: 첫 번째 브라우저만 기본 선택
+                else on = false; // 처음 설치: 기본은 활성화 창만 (전용 브라우저는 선택)
                 if (b.Key == extraChecked) on = true;
                 flowB.Controls.Add(new CheckBox { Text = b.Label, Tag = b.Key, Checked = on, AutoSize = true, Margin = new Padding(S(4), S(4), S(18), S(4)) });
             }
@@ -245,11 +245,6 @@ namespace BankBrowser
         void DoApply()
         {
             var selected = flowB.Controls.OfType<CheckBox>().Where(c => c.Checked).Select(c => (string)c.Tag).ToList();
-            if (selected.Count == 0)
-            {
-                MessageBox.Show(this, "사용할 브라우저를 하나 이상 골라 주세요.", Paths.AppName);
-                return;
-            }
             bool firstInstall = !st.Installed;
             foreach (ListViewItem lvi in lv.Items) ((Item)lvi.Tag).Managed = lvi.Checked;
             st.Browsers = selected;
@@ -283,6 +278,9 @@ namespace BankBrowser
                     try { File.Delete(menu); } catch { }
                 }
             }
+            string actDesc = "은행·관공서 보안 프로그램을 켭니다. 다 쓰고 작은 창을 닫으면 다시 꺼집니다";
+            Engine.CreateShortcut(Path.Combine(Paths.Desktop, Paths.ActivateShortcut), exe, "--activate", exe, actDesc);
+            Engine.CreateShortcut(Path.Combine(Paths.StartMenuDir, Paths.ActivateShortcut), exe, "--activate", exe, actDesc);
             Engine.CreateShortcut(Path.Combine(Paths.StartMenuDir, Paths.AppName + " 설정.lnk"), exe, "--settings", exe, Paths.AppName + " 설정");
             Engine.RegisterUninstall(exe);
 
@@ -291,8 +289,9 @@ namespace BankBrowser
             Reload();
 
             var msg = (firstInstall ? "설치가 끝났습니다!" : "적용했습니다.") + "\n\n" +
-                      "앞으로 은행·보험·정부24 업무는 바탕화면의 [은행 브라우저] 아이콘으로 하세요.\n" +
-                      "어느 사이트든 보안 프로그램 설치를 요구하면 그냥 설치하세요. 창을 닫을 때 자동으로 관리 목록에 추가됩니다.\n" +
+                      "은행·보험·정부24 업무를 할 때는 바탕화면의 [은행 보안 켜기]를 더블클릭하고, 평소 쓰던 브라우저에서 업무를 보세요.\n" +
+                      "다 쓰면 화면 구석의 작은 창을 닫으면 보안 프로그램이 모두 꺼집니다.\n" +
+                      "어느 사이트든 보안 프로그램 설치를 요구하면 그냥 설치하세요. 작은 창을 닫을 때 자동으로 관리 목록에 추가됩니다.\n" +
                       "평소에는 체크한 보안 프로그램이 실행되지 않습니다.";
             var prot = st.Items.Where(i => i.Present && i.Managed && i.Protected).Select(i => "  - " + i.Display).ToList();
             if (prot.Count > 0)
@@ -326,6 +325,7 @@ namespace BankBrowser
                 }
                 Engine.DeleteTasks();
                 try { foreach (var f in Directory.GetFiles(Paths.Desktop, "은행 브라우저 (*).lnk")) File.Delete(f); } catch { }
+                try { File.Delete(Path.Combine(Paths.Desktop, Paths.ActivateShortcut)); } catch { }
                 try { if (Directory.Exists(Paths.StartMenuDir)) Directory.Delete(Paths.StartMenuDir, true); } catch { }
                 Engine.RemoveUninstall();
                 try { File.Delete(Paths.StateFile); } catch { }

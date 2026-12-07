@@ -82,7 +82,8 @@ namespace BankBrowser
     public static class Paths
     {
         public const string AppName = "은행 전용 브라우저";
-        public const string Version = "1.1.1";
+        public const string Version = "1.2.0";
+        public const string ActivateShortcut = "은행 보안 켜기.lnk";
 
         public static string InstallDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "BankBrowser"); } }
         public static string InstalledExe { get { return Path.Combine(InstallDir, "BankBrowser.exe"); } }
