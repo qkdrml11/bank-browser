@@ -64,7 +64,7 @@ namespace BankBrowser
             lv.Columns.Add("종류", S(160));
             lv.Columns.Add("현재 상태", S(200));
 
-            cbAuto = new CheckBox { Text = "은행 브라우저 사용 중 새로 설치된 보안 프로그램도 자동으로 관리 (은행·보험사 등 어느 사이트든, 추천)", AutoSize = true, Margin = new Padding(0, S(8), 0, S(4)) };
+            cbAuto = new CheckBox { Text = "새로 설치된 은행 보안 프로그램도 자동으로 관리 (추천) — 모르는 프로그램은 체크를 뺀 채 목록에만 표시", AutoSize = true, Margin = new Padding(0, S(8), 0, S(4)) };
 
             var bottom = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, Margin = new Padding(0, S(6), 0, 0) };
             bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -291,7 +291,7 @@ namespace BankBrowser
             var msg = (firstInstall ? "설치가 끝났습니다!" : "적용했습니다.") + "\n\n" +
                       "은행·보험·정부24 업무를 할 때는 바탕화면의 [은행 보안 켜기]를 더블클릭하고, 평소 쓰던 브라우저에서 업무를 보세요.\n" +
                       "다 쓰면 화면 구석의 작은 창을 닫으면 보안 프로그램이 모두 꺼집니다.\n" +
-                      "어느 사이트든 보안 프로그램 설치를 요구하면 그냥 설치하세요. 작은 창을 닫을 때 자동으로 관리 목록에 추가됩니다.\n" +
+                      "어느 사이트든 보안 프로그램 설치를 요구하면 그냥 설치하세요. 알려진 보안 프로그램은 작은 창을 닫을 때 자동으로 관리됩니다.\n" +
                       "평소에는 체크한 보안 프로그램이 실행되지 않습니다.";
             var prot = st.Items.Where(i => i.Present && i.Managed && i.Protected).Select(i => "  - " + i.Display).ToList();
             if (prot.Count > 0)

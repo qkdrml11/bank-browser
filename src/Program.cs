@@ -95,6 +95,7 @@ namespace BankBrowser
             {
                 if (!Paths.IsAdmin()) { Log.Write(task + ": 관리자 권한이 아님"); return; }
                 var st = AppState.Load();
+                if (Engine.ReleaseWronglyLearned(st) > 0) st.Save();
                 if (start)
                 {
                     Engine.StartServices(st);
@@ -104,10 +105,10 @@ namespace BankBrowser
                 else
                 {
                     Engine.StopAll(st);
-                    // 은행 브라우저 사용 중 새로 설치된 프로그램 자동 등록 (어느 사이트든)
-                    int learned = Engine.LearnFromSnapshot(st);
+                    // 켜 둔 동안 새로 설치된 항목 찾기 (모르는 것은 관리하지 않고 목록에만 올림)
+                    Engine.LearnFromSnapshot(st);
                     // 탐지 규칙에 맞는 새 보안 프로그램 등록 + 업데이트로 다시 켜진 자동 실행 끄기
-                    int added = Engine.Tidy(st) + learned;
+                    int added = Engine.Tidy(st);
                     if (added > 0 && st.AutoManageNew) { Log.Write("새 보안 프로그램 " + added + "개 자동 등록"); Engine.StopAll(st); }
                     st.Save();
                     Log.Write("보안 프로그램 끔");

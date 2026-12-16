@@ -24,7 +24,7 @@ namespace BankBrowser
         [DataMember] public string OriginalApproved; // 원래 StartupApproved 값 (base64, 없으면 null)
         [DataMember] public bool Managed;            // 평소엔 끄고 은행 브라우저 때만 켜기
         [DataMember] public bool Protected;          // 제조사 자체 보호로 변경 불가
-        [DataMember] public bool AutoLearned;        // 은행 브라우저 사용 중 설치되어 자동 등록됨
+        [DataMember] public bool AutoLearned;        // 은행 업무 중 새로 설치되어 목록에 올라옴
         [DataMember] public bool SkipOnLaunch;       // 한 번 켜지면 재부팅 전엔 못 끄는 서비스: 은행 브라우저를 켤 때 같이 켜지 않음
 
         public bool Present;      // 실행 시점에 실제로 존재하는지 (저장 안 함)
@@ -82,7 +82,7 @@ namespace BankBrowser
     public static class Paths
     {
         public const string AppName = "은행 전용 브라우저";
-        public const string Version = "1.2.0";
+        public const string Version = "1.2.1";
         public const string ActivateShortcut = "은행 보안 켜기.lnk";
 
         public static string InstallDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "BankBrowser"); } }

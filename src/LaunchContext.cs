@@ -206,7 +206,7 @@ a:hover{border-color:#3b7ddd;color:#3b7ddd}
 </style></head><body>
 <h1>은행 전용 브라우저</h1>
 <p>보안 프로그램이 켜져 있습니다. 이 창을 모두 닫으면 보안 프로그램도 함께 꺼집니다.<br>
-여기 없는 사이트도 그대로 쓰시면 됩니다. 보안 프로그램 설치를 요구하면 설치하세요. 창을 닫을 때 자동으로 관리 목록에 추가됩니다.<br>
+여기 없는 사이트도 그대로 쓰시면 됩니다. 보안 프로그램 설치를 요구하면 설치하세요. 알려진 보안 프로그램은 창을 닫을 때 자동으로 관리됩니다.<br>
 자주 가는 사이트는 즐겨찾기(Ctrl+D)에 추가해 두세요.</p>
 <h2>관공서</h2><div class=""grid"">
 <a href=""https://www.gov.kr"">정부24</a><a href=""https://www.hometax.go.kr"">홈택스</a><a href=""https://www.wetax.go.kr"">위택스</a>

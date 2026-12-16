@@ -354,7 +354,8 @@ namespace BankBrowser
         {
             string t = it.Type == "Service" ? "서비스" : it.Type == "Run" ? "시작프로그램" : "시작폴더";
             if (it.SkipOnLaunch) t += " (켤 때 건너뜀)";
-            return it.AutoLearned ? t + " (자동 추가)" : t;
+            if (!it.AutoLearned) return t;
+            return t + (it.Managed ? " (자동 추가)" : " (새로 설치됨, 확인 필요)");
         }
 
         // ------------------------------------------------------------ 켜기 / 끄기
@@ -528,10 +529,11 @@ namespace BankBrowser
 
         // ------------------------------------------------------------ 자동 학습
         // 은행 브라우저를 켤 때 컴퓨터의 시작 항목 목록을 기록해 두고, 닫을 때 비교해서
-        // 그 사이에 새로 생긴 항목(= 은행·보험사 사이트가 설치한 보안 프로그램)을 등록한다.
+        // 그 사이에 새로 생긴 항목을 찾는다. 그때 설치됐다고 모두 은행 보안 프로그램은 아니므로(웹하드, 업데이터 등)
+        // 탐지 규칙(Include)에 없는 것은 체크를 뺀 채 목록에만 올리고, 관리할지는 사용자가 설정에서 정한다.
         static readonly Regex NotLearnable = new Regex(
             @"GoogleUpdate|gupdate|GoogleChromeElevation|edgeupdate|MicrosoftEdge|Brave|Whale|Naver|Vivaldi|Mozilla|Firefox|" +
-            @"OneDrive|Teams|BankBrowser|\\Windows\\|TrustedInstaller|svchost|WindowsApps|Microsoft\.NET",
+            @"Updater|AutoUpdate|UpdateService|OneDrive|Teams|BankBrowser|\\Windows\\|TrustedInstaller|svchost|WindowsApps|Microsoft\.NET",
             RegexOptions.IgnoreCase);
 
         public static void SaveSnapshot()
@@ -544,7 +546,30 @@ namespace BankBrowser
             catch (Exception ex) { Log.Write("스냅샷 저장 실패: " + ex.Message); }
         }
 
-        /// <returns>새로 등록한 항목 수</returns>
+        /// <summary>1.2.0 이하에서 잘못 자동 등록된 항목(브라우저 업데이터 등)을 원래 상태로 되돌리고 목록에서 뺀다</summary>
+        public static int ReleaseWronglyLearned(AppState st)
+        {
+            int released = 0;
+            foreach (var it in st.Items.Where(i => i.AutoLearned).ToList())
+            {
+                string text = it.Name + " " + it.Display + " " + it.Command;
+                if (IsMatch(text) || !NotLearnable.IsMatch(text)) continue;
+                it.Managed = false;
+                Apply(it);
+                if (it.Type == "Service" && it.OriginalStart == 2)
+                {
+                    bool d;
+                    int cur = GetServiceStart(it.Name, out d);
+                    if (cur != 2 && cur != -1) { Log.Write("되돌리기 실패, 다음에 다시 시도: " + it.Display); continue; }
+                }
+                st.Items.Remove(it);
+                released++;
+                Log.Write("은행 보안 프로그램이 아니어서 목록에서 뺌: " + it.Display);
+            }
+            return released;
+        }
+
+        /// <returns>확인이 필요한 새 항목 수 (관리하지 않는 상태로 목록에만 올림)</returns>
         public static int LearnFromSnapshot(AppState st)
         {
             if (!File.Exists(Paths.SnapshotFile)) return 0;
@@ -556,6 +581,7 @@ namespace BankBrowser
                 foreach (var it in ScanAll())
                 {
                     if (before.Contains(it.Key) || known.Contains(it.Key)) continue;
+                    if (IsMatch(it.MatchText)) continue;      // 아는 보안 프로그램은 Tidy 에서 등록
                     if (NotLearnable.IsMatch(it.MatchText ?? "")) continue;
                     if (it.Type == "Service")
                     {
@@ -570,11 +596,11 @@ namespace BankBrowser
                         it.OriginalApproved = b == null ? null : Convert.ToBase64String(b);
                     }
                     it.AutoLearned = true;
-                    it.Managed = st.AutoManageNew;
+                    it.Managed = false;
                     it.Present = true;
                     st.Items.Add(it);
                     added++;
-                    Log.Write("자동 등록: " + it.Display);
+                    Log.Write("새로 설치된 항목 발견 (관리 안 함, 설정에서 확인): " + it.Display);
                 }
             }
             catch (Exception ex) { Log.Write("자동 학습 실패: " + ex.Message); }
